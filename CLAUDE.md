@@ -130,22 +130,36 @@ implementación.
 (sección *Current Phase* y *Next Action*) — es el punto de entrada de toda sesión.
 Aquí solo va el mapa grueso, para orientarse; ante cualquier duda manda Git.
 
-| Componente | Estado (nov 2026) |
+| Componente | Estado (dic 2026) |
 |---|---|
 | Tenancy multiempresa, RLS, Auth, UI de empresa | Existe y probado |
 | FastAPI + identidad JWT → PostgreSQL → RLS, roles `app_backend` / `fiscal_backend` / `inbound_backend` | Existe y probado |
 | Dominio fiscal CR: parser XML v4.4, validación XSD, persistencia en dos fases, subida web y bandeja (C1–C3) | Existe y probado |
 | Canal de correo (C4): registro de Buzones Tribuu y adaptador Resend/Svix (C4-B1, C4-B2) | Existe **como librería**; sin endpoint de webhook montado |
-| C4-B3 — captura durable, idempotencia, RAW/adjuntos, ACK | Diseñado, **no implementado** (ADR-050 en DRAFT) |
+| C4-B3 — captura durable, idempotencia, RAW/adjuntos, ACK | **Experimento de decisión en curso** (ver abajo); no implementado; ADR-050/016 en DRAFT |
 | Tax Engine (`tax-engine/`), Knowledge Base, AI Agent, LLM, WhatsApp | **No existen** |
+
+**C4-B3 está reformulado como experimento de decisión** (GO del titular, 2026-11-13):
+antes de implementar se comparan con datos reales dos arquitecturas de captura durable —
+**Resend con captura síncrona pre-ACK** vs. **AWS SES→S3**. Todo vive en la rama
+`docs/adr-050-draft` (PR #1, DRAFT): diseño y criterios en
+[docs/design/C4-B3-experiment.md](docs/design/C4-B3-experiment.md), brazo AWS en
+`spikes/c4b3-c2-ses-s3/` (25/25 tests locales; Terraform validado, **jamás aplicado**)
+y brazo Resend en `spikes/c4b3-resend-sync-capture/` (18/18 tests locales). Ejecución
+bloqueada por insumos del titular (§8 del doc): dominio desechable, `aws login`,
+credenciales de Resend y teardown del spike viejo de Render. `terraform apply` y todo
+despliegue requieren su GO explícito. ADR-047/049 siguen ACCEPTED e intactos.
 
 Fixtures reales: `backend/tests/fixtures/fiscal/real/` contiene comprobantes reales del
 propio titular del proyecto y de su empresa, versionados con su autorización expresa.
 Es una excepción consciente a la Regla 6; no añadir comprobantes de terceros ajenos.
 
-**Supabase:** proyecto de **DESARROLLO** conectado. Migraciones en `supabase/migrations/`,
-aplicadas con `supabase db push`. Config como código con `supabase config push`
-(ver Regla 15). Entorno local con Docker diferido (ADR-018).
+**Supabase:** proyecto de **DESARROLLO** conectado, plan **Free**: se **pausa solo**
+tras ~1 semana sin uso (`status: INACTIVE`) — restaurarlo desde el dashboard antes de
+correr tests o backend. Migraciones en `supabase/migrations/`, aplicadas con
+`supabase db push`. Config como código con `supabase config push` (ver Regla 15).
+Entorno local con Docker diferido (ADR-018). El CLI se invoca como
+`./node_modules/.bin/supabase` (anomalía de PATH, ver abajo).
 
 Verifica contra Git, tests y migraciones antes de asumir que algo existe (Regla 16).
 
