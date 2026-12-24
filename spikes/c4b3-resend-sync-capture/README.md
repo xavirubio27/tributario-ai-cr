@@ -78,6 +78,25 @@ Igual que el receptor de C4-B0: servicio web Python sin dependencias
 para que los reintentos de Svix sean medibles. **Antes de desplegar este spike se ejecuta
 el teardown del spike viejo de C4-B0** (checklist en el doc del experimento §7).
 
+Configuración exacta del servicio (dashboard de Render → *New Web Service*):
+
+| Campo | Valor |
+|---|---|
+| Repo / rama | `xavirubio27/tributario-ai-cr` · rama `docs/adr-050-draft` |
+| Root Directory | `spikes/c4b3-resend-sync-capture` |
+| Runtime | Python 3 |
+| Build Command | *(vacío — solo stdlib)* |
+| Start Command | `python3 receiver.py` |
+| Instance | **Starter** (NO Free: el spin-down del Free distorsiona la medición de reintentos y latencias) |
+| Health Check Path | `/salud` |
+| Auto-Deploy | OFF (los redeploys borran la evidencia del disco efímero) |
+
+Env vars del servicio: `SPIKE_BIND_PUBLIC=1` · `SPIKE_MAX_CONCURRENT_REQUESTS=2` ·
+`RESEND_WEBHOOK_SECRET` · `RESEND_API_KEY` · `SPIKE_READ_TOKEN` (los tres secretos se
+cargan a mano en el dashboard, jamás en Git). El arranque es fail-fast: si falta
+alguno, el proceso sale con código 2 y el deploy falla — eso es deliberado.
+Teardown al cerrar el experimento: borrar el servicio y **rotar la API key**.
+
 ## Sonda de retención (`probe_retention.py`)
 
 ```

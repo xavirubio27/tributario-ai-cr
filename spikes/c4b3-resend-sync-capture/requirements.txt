@@ -1,0 +1,2 @@
+# Vacío a propósito: el spike es 100 % stdlib (ver README).
+# El archivo existe para que Render detecte el runtime Python y el build trivial pase.
