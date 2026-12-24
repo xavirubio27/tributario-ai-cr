@@ -43,9 +43,28 @@ operativo que el MVP puede pagar?
 | Evidencia | S3 (`inbound-raw/` + `markers/`) | disco del servicio (`capturas/`) + descarga vía `/capturas/*` |
 | IaC | Terraform del PoC (plan → revisión del titular → apply con su GO) | alta manual mínima (dominio inbound + webhook) |
 
-`<DOMINIO>` = dominio desechable que el titular compra en Route 53 (cuenta
-sandbox). Email de alarma de presupuesto AWS: `facturaspixdea@gmail.com`.
+`<DOMINIO>` = dominio desechable del titular. Email de alarma de presupuesto
+AWS: `facturaspixdea@gmail.com`.
 **Nunca `tribuu.ai`. Solo correos sintéticos; ningún comprobante de terceros.**
+
+### 2.1 Registro y DNS del dominio (decisión del titular, 2026-12-24)
+
+- **Registrador: Porkbun; el DNS vive en el propio registrador** (opción B).
+  Route 53 rechazó dos intentos de registro el 2026-12-22 (Operation IDs
+  `b93e3ad6-…` y `ee66777f-…`, «Contact AWS Support»); causa probable: código
+  postal de facturación inválido (`00506`) y/o retención de la cuenta.
+- **Verificado en el código:** el Terraform del PoC **no contiene recursos
+  `aws_route53`** — solo emite outputs (`dns_mx_record_required`,
+  `ses_domain_verification_token`) para copiarlos a cualquier DNS. Controlar
+  el DNS basta; el registrador es indiferente.
+- Descartadas: **C** (hosted zone en la cuenta posiblemente retenida: +$0.50/mes
+  y dependencia innecesaria) y **D** (jamás subdominios de dominios con correo
+  real).
+- **En paralelo (A):** caso a AWS Support con los Operation IDs — necesario de
+  todos modos, porque una cuenta retenida también bloquearía el
+  `terraform apply`; corregir además el código postal en Billing.
+- Reconfirmado (§10 del estudio SES): el **modo sandbox de SES limita envío,
+  no recepción** — no afecta a este experimento, que solo recibe.
 
 ## 3. Matriz de casos (idéntica en ambos brazos)
 
