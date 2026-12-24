@@ -38,12 +38,12 @@ operativo que el MVP puede pagar?
 
 | | Brazo A (AWS) | Brazo B (Resend) |
 |---|---|---|
-| Dominio | `ses.<DOMINIO>` (MX → SES us-east-1) | `resend.<DOMINIO>` (inbound Resend) |
+| Dominio | `ses.tribuu-poc.click` (MX → SES us-east-1) | `resend.tribuu-poc.click` (inbound Resend) |
 | Receptor | worker PoC (SQS long-poll) | `receiver.py` en Render efímero |
 | Evidencia | S3 (`inbound-raw/` + `markers/`) | disco del servicio (`capturas/`) + descarga vía `/capturas/*` |
 | IaC | Terraform del PoC (plan → revisión del titular → apply con su GO) | alta manual mínima (dominio inbound + webhook) |
 
-`<DOMINIO>` = dominio desechable del titular. Email de alarma de presupuesto
+`<DOMINIO>` = **tribuu-poc.click**, registrado en Porkbun el 2026-12-24 (DNS en Porkbun; nameservers verificados activos). Email de alarma de presupuesto
 AWS: `facturaspixdea@gmail.com`.
 **Nunca `tribuu.ai`. Solo correos sintéticos; ningún comprobante de terceros.**
 
@@ -155,7 +155,7 @@ pasa a §6.1.
 
 | # | Insumo | Estado |
 |---|---|---|
-| 1 | `<DOMINIO>` desechable comprado en Route 53 (sandbox) | ⏳ |
+| 1 | Dominio desechable: **tribuu-poc.click** (Porkbun, §2.1) | ✅ 2026-12-24 |
 | 2 | Credenciales sandbox para `terraform plan` (el plan completo se le muestra; **apply solo con su GO aparte**) | ⏳ |
 | 3 | API key de Resend dedicada + `RESEND_WEBHOOK_SECRET` nuevo | ⏳ |
 | 4 | GO de despliegue del brazo B en Render (tras teardown §7) | ⏳ |
