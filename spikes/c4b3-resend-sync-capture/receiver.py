@@ -60,9 +60,13 @@ class Settings:
             budget_seconds=float(env.get("SPIKE_SYNC_BUDGET_SECONDS", "10")),
             max_raw_bytes=int(env.get("SPIKE_MAX_RAW_BYTES",
                                       str(48 * 1024 * 1024))),
+            # Default OBSERVADO en vivo (2026-12-29): el raw.download_url vive
+            # en cdn.resend.app (CNAME a CloudFront). La doc dice "CloudFront",
+            # pero el host de la URL es el alias — y la allowlist evalua el
+            # host de la URL, no su resolucion DNS.
             allowed_host_suffixes=tuple(
                 env.get("SPIKE_ALLOWED_DOWNLOAD_HOSTS",
-                        "cloudfront.net").split(",")),
+                        "cdn.resend.app").split(",")),
             store_dir=env.get("SPIKE_STORE_DIR", "capturas"),
         )
 

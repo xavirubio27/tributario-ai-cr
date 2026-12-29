@@ -56,7 +56,7 @@ sólo-lectura para Receiving? (hoy NO VERIFICADO).
 | `RESEND_API_BASE` | `https://api.resend.com` | en tests apunta al fake |
 | `SPIKE_SYNC_BUDGET_SECONDS` | `10` | presupuesto total de captura pre-ACK |
 | `SPIKE_MAX_RAW_BYTES` | `50331648` (48 MiB) | tope de descarga (T3 explora el techo real) |
-| `SPIKE_ALLOWED_DOWNLOAD_HOSTS` | `cloudfront.net` | sufijos permitidos del download_url |
+| `SPIKE_ALLOWED_DOWNLOAD_HOSTS` | `cdn.resend.app` | sufijos permitidos del download_url (host OBSERVADO 2026-12-29; es un alias de CloudFront) |
 | `SPIKE_MAX_CONCURRENT_REQUESTS` | `2` | semáforo global; sin capacidad → 503 |
 | `SPIKE_FAIL_MODE` / `SPIKE_HANG_SECONDS` | `none` / `45` | tabla anterior |
 | `SPIKE_STORE_DIR` | `capturas` | blobs/markers/ledger |

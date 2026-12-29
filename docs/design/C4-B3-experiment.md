@@ -105,6 +105,27 @@ descargada antes de cualquier teardown; resumen en este doc al cierre.
 5. El resultado alimenta ADR-050 (backend de evidencia) y, si gana A, la
    revisión formal de ADR-047 — **ninguno se toca sin decisión del titular**.
 
+## 5.1 Hallazgos empíricos del humo del brazo B (SMOKE-T0, 2026-12-29)
+
+Brazo B desplegado (`spike-c4b3-resend` en Render, dominio Verified) y probado
+con un correo sintético real. Resultados verificados contra el ledger:
+
+- **Firma Svix, API key, routing del evento y fail-closed: todos ✓** al primer
+  correo real. La captura se negó (500) por allowlist — comportamiento correcto.
+- **El `raw.download_url` vive en `cdn.resend.app`**, no en `*.cloudfront.net`
+  como dice la doc; es un **alias CNAME de CloudFront**
+  (`dcdmr7iqo0b77.cloudfront.net`, verificado por DNS). La allowlist evalúa el
+  host de la URL (como debe), así que el default documental era inoperante:
+  corregido al host observado.
+- **Reintentos de Svix observados en vivo:** +0 s · +4,4 s · +37,5 min —
+  consistentes con el calendario publicado (inmediato/5 s/5 min/30 min, con
+  jitter; la fila de +5 min se perdió por el punto siguiente).
+- **El disco de Render es efímero y cada deploy borra `capturas/`** (ya
+  advertido en el README del spike): el ledger pre-deploy sobrevive solo si se
+  descarga antes. Regla operativa para T1–T6: **descargar evidencia antes de
+  cada redeploy**; durante la matriz no se despliega.
+- Latencia webhook→fallo (verificación + API fetch + validación): 158–238 ms.
+
 ## 6. Verificación documental de Resend (2026-11-13)
 
 Fuentes oficiales consultadas hoy; lo no documentado queda **NO VERIFICADO** y
