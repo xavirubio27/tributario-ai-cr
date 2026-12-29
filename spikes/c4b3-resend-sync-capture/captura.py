@@ -93,7 +93,9 @@ def _validate_download_url(cfg: Config, url: str) -> str:
     for suffix in cfg.allowed_host_suffixes:
         if host == suffix or host.endswith("." + suffix):
             return url
-    raise CaptureError("download-url-host-fuera-de-allowlist")
+    # El host rechazado va en el motivo: es metadata del proveedor (no PII) y
+    # es el dato que permite corregir la allowlist sin adivinar (Regla 1).
+    raise CaptureError(f"download-url-host-fuera-de-allowlist:{host}")
 
 
 def _remaining(deadline: float) -> float:

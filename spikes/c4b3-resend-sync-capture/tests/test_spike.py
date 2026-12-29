@@ -180,7 +180,7 @@ class TestCaptura(SpikeTestBase):
         with self.assertRaises(captura.CaptureError) as ctx:
             captura._validate_download_url(cfg, "https://evil.example.com/x")
         self.assertEqual(ctx.exception.reason,
-                         "download-url-host-fuera-de-allowlist")
+                         "download-url-host-fuera-de-allowlist:evil.example.com")
         ok = captura._validate_download_url(
             cfg, "https://d123.cloudfront.net/x")
         self.assertTrue(ok)
