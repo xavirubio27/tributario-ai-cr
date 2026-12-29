@@ -126,6 +126,17 @@ con un correo sintético real. Resultados verificados contra el ledger:
   cada redeploy**; durante la matriz no se despliega.
 - Latencia webhook→fallo (verificación + API fetch + validación): 158–238 ms.
 
+**Cierre del humo (mismo día): PASS.** Con la allowlist corregida, el reintento
+de +2 h 45 min capturó el correo original completo: 77 525 bytes, SHA-256 del
+servidor **igual** al recalculado localmente tras descargar el blob
+(`e730…3d86`), marca y adjunto presentes en el RAW. Timings de la captura:
+API 206 ms + descarga 518 ms = **726 ms total** (≈7 % del presupuesto de 10 s).
+Semántica demostrada en vivo: tres rechazos non-2xx → el proveedor reintiene y
+reintenta → 2xx solo con evidencia durable propia; **cero pérdida**. Empírico
+adicional: `expires_at` del `download_url` = 1 h exacta desde su emisión.
+El correo del humo (`email_id b0aaf694-…`) queda como **día 0 de la sonda de
+retención**. Evidencia descargada a `capturas/` local (gitignorado).
+
 ## 6. Verificación documental de Resend (2026-11-13)
 
 Fuentes oficiales consultadas hoy; lo no documentado queda **NO VERIFICADO** y
@@ -189,6 +200,7 @@ pasa a §6.1.
 | Verificación documental Resend | ✅ 2026-11-13 (§6) |
 | Preguntas a soporte de Resend | REDACTADAS (§6.1) — envío pendiente |
 | `terraform plan` del brazo A | ⏳ bloqueado por §8.2 |
+| Humo del brazo B (SMOKE-T0) | ✅ PASS 2026-12-29 (§5.1) |
 | Casos T1–T6 | NO EJECUTADOS |
 | Sonda de retención | NO INICIADA |
 | Decisión final + ADR-050/047 | PENDIENTE del experimento |
