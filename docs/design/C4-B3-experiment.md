@@ -137,6 +137,62 @@ adicional: `expires_at` del `download_url` = 1 h exacta desde su emisión.
 El correo del humo (`email_id b0aaf694-…`) queda como **día 0 de la sonda de
 retención**. Evidencia descargada a `capturas/` local (gitignorado).
 
+## 5.2 Matriz del brazo B — resultados T1/T4 (2026-12-29, noche CR)
+
+Mismo servicio y mismo deploy que el humo (sin redeploys: la evidencia del humo
+sigue en disco). Remitente: xavirubio27@gmail.com vía conector Gmail. Vehículo:
+**reenvío (forward) del correo del humo** — su adjunto sintético (~50 KB) viaja
+por el SMTP real de Gmail — más, en cada T1-N, un XML sintético único (~1 KB)
+con `Marca`/`Clave` propias. RAW resultante ≈ 80 KB por correo. (Motivo: el
+agente no puede emitir adjuntos grandes inline por el conector — límite de la
+sesión, no del proveedor; el puerto 25 saliente está bloqueado por el ISP, así
+que tampoco hay entrega SMTP directa desde esta máquina.)
+
+**T1 — PASS (n=5, buzones `t1-1`…`t1-5@resend.tribuu-poc.click`):**
+
+| caso | email_id | bytes RAW | api ms | download ms | captura total ms | SMTP→durable s |
+|---|---|---|---|---|---|---|
+| T1-1 | `d658ebd6-…` | 80 435 | 175,4 | 453,8 | 631,9 | 6,148 |
+| T1-2 | `64cb5acf-…` | 80 431 | 169,1 | 478,5 | 649,9 | 5,569 |
+| T1-3 | `38a3cf8c-…` | 80 430 | 147,0 | 382,2 | 531,4 | 5,480 |
+| T1-4 | `2b4c2e2f-…` | 80 437 | 196,9 | 455,4 | 654,4 | 5,744 |
+| T1-5 | `6f435642-…` | 80 454 | 144,7 | 404,5 | 550,7 | 5,385 |
+
+- **Captura total: p50 = 632 ms · p95 = 654 ms** (máx 654 ms ≈ **6,5 % del
+  presupuesto de 10 s**). Desglose p50: API 169 ms + descarga 454 ms.
+- **SMTP→durable: p50 = 5,57 s · p95 = 6,07 s** — dominado por el tránsito
+  Gmail→Resend→webhook, no por la captura.
+- **5/5 capturados al primer intento del webhook; cero reintentos.**
+- **Hash reproducible: ✓ en los 7 correos de la tanda** — SHA-256 del servidor
+  = SHA-256 recalculado localmente tras descargar cada blob, y bytes iguales.
+- `download_url_host` = `cdn.resend.app` en los 7 markers (consistente con §5.1).
+
+**T4 — duplicados, resultado parcial (buzón `t4-dup@`):** dos reenvíos del
+mismo correo (mismo adjunto, mismo asunto, remitente y destino) produjeron
+**dos `email_id` distintos y dos capturas** (`fc351bc5-…`, `4ee20850-…`;
+78 733/78 738 bytes). Hallazgo: **Resend no deduplica reenvíos a nivel SMTP**
+— cada entrega es un email nuevo; la idempotencia por `email_id` del receptor
+cubre solo reentregas de Svix del mismo evento. Consecuencia de diseño: la
+deduplicación fiscal (p. ej. por `Clave`) tendrá que vivir en el backend de
+C4-B3, en cualquiera de los dos brazos. La rama «reintento forzado» de T4
+(reentrega Svix del mismo `email_id` → respuesta `duplicado` sin re-fetch)
+queda **PENDIENTE**: exige *Replay* desde el portal Svix/Resend (acceso del
+titular) o los modos de fallo de T5.
+
+**T2 — BLOQUEADO (insumo):** el PDF sintético de ~5 MB no puede salir de esta
+sesión (límites del conector/agente y puerto 25 bloqueado). Artefactos listos y
+verificados en `capturas/outbox-t2/` (gitignorado): `t2-1.xml`
+(sha `e4fd09df…`) y `t2-1.pdf` (5 243 399 bytes, sha `4f4aebe2…`). Opciones:
+(a) el titular los envía desde su Gmail a `t2-1@resend.tribuu-poc.click`, o
+(b) `RESEND_API_KEY` en `.env.local` y se evalúa el envío vía API de Resend.
+
+**Sonda de retención — día 1 PENDIENTE:** `probe_retention.py` necesita
+`RESEND_API_KEY`, que solo vive en Render. Insumo: añadirla a
+`spikes/c4b3-resend-sync-capture/.env.local` (gitignorado).
+
+Evidencia descargada a `capturas/matrix-20261229/` local (ledger completo,
+7 markers, 7 blobs) **antes** de cualquier redeploy, según regla de §5.1.
+
 ## 6. Verificación documental de Resend (2026-11-13)
 
 Fuentes oficiales consultadas hoy; lo no documentado queda **NO VERIFICADO** y
@@ -201,6 +257,10 @@ pasa a §6.1.
 | Preguntas a soporte de Resend | REDACTADAS (§6.1) — envío pendiente |
 | `terraform plan` del brazo A | ⏳ bloqueado por §8.2 |
 | Humo del brazo B (SMOKE-T0) | ✅ PASS 2026-12-29 (§5.1) |
-| Casos T1–T6 | NO EJECUTADOS |
-| Sonda de retención | NO INICIADA |
+| T1 brazo B (XML ~50 KB ×5) | ✅ PASS 2026-12-29 (§5.2) — captura p95 654 ms |
+| T2 brazo B (XML + PDF ~5 MB) | ⏳ BLOQUEADO — insumo del titular (§5.2) |
+| T4 brazo B (duplicados) | PARCIAL 2026-12-29 (§5.2) — falta reentrega Svix (Replay o T5) |
+| T3 / T5 / T6 brazo B | NO EJECUTADOS — T3/T5 esperan GO del titular (T5 exige redeploy) |
+| Casos T1–T6 brazo A | NO EJECUTADOS — bloqueados por Soporte AWS |
+| Sonda de retención | Día 0 ✅ (`b0aaf694-…`) · día 1 ⏳ falta `RESEND_API_KEY` local |
 | Decisión final + ADR-050/047 | PENDIENTE del experimento |
